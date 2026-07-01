@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VCF Variant Viewer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <h1>🧬 VCF Variant Viewer</h1>
+        <p class="subtitle">Upload a VCF file to explore its variants</p>
+    </header>
+
+    <main class="container">
+        <section class="upload-card">
+            <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" id="upload-form">
+                <label for="vcf_file" class="file-label">
+                    <span class="file-label-text">Choose a VCF file</span>
+                    <span class="file-hint">Accepted: .vcf or .vcf.gz</span>
+                </label>
+                <input type="file" name="vcf_file" id="vcf_file" accept=".vcf,.gz,.vcf.gz" required>
+                <div class="selected-file" id="selected-file"></div>
+                <button type="submit" class="btn-upload">Upload &amp; Parse</button>
+            </form>
+        </section>
+
+        {% if error %}
+        <div class="alert alert-error">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        {% if warning %}
+        <div class="alert alert-warning">
+            <strong>Notice:</strong> {{ warning }}
+        </div>
+        {% endif %}
+
+        {% if variants is defined and variants and not error %}
+        <section class="results">
+            <div class="results-header">
+                <h2>Variants in <span class="filename">{{ filename }}</span></h2>
+                <p class="results-meta">
+                    Showing <strong>{{ shown }}</strong> of <strong>{{ total }}</strong> variant records
+                    {% if truncated %}
+                        <span class="truncate-note">(display limited to first 5000 rows)</span>
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="variant-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Chromosome</th>
+                            <th>Position</th>
+                            <th>Reference Allele</th>
+                            <th>Alternative Allele</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in variants %}
+                        <tr>
+                            <td class="idx">{{ loop.index }}</td>
+                            <td class="chrom">{{ v.chrom }}</td>
+                            <td class="pos">{{ v.pos }}</td>
+                            <td class="allele ref">{{ v.ref }}</td>
+                            <td class="allele alt">{{ v.alt }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer class="site-footer">
+        <p>VCF Variant Viewer &middot; Flask backend</p>
+    </footer>
+
+    <script>
+        // Show the selected file name for better UX.
+        const input = document.getElementById('vcf_file');
+        const display = document.getElementById('selected-file');
+        input.addEventListener('change', function () {
+            display.textContent = this.files.length ? this.files[0].name : '';
+        });
+    </script>
+</body>
+</html>

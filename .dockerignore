@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+.pytest_cache/
+.vscode/
+.git/
+*.vcf
+*.vcf.gz
+SRR*.vcf.gz
